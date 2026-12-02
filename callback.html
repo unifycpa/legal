@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Finish connecting – Unify CPAs QuickBooks Integration</title>
+<style>
+  body{font-family:Georgia,"Times New Roman",serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.6;color:#222}
+  textarea{width:100%;height:7em;font-family:Consolas,monospace;font-size:.9em}
+  button{font-size:1em;padding:.4em 1em;margin-top:.5em}
+</style>
+</head>
+<body>
+<h1 id="title">Finish connecting QuickBooks</h1>
+<p id="msg">Copy the address below and paste it into the program window where it asks for it.</p>
+<textarea id="url" readonly></textarea><br>
+<button id="copy" type="button">Copy</button> <span id="done"></span>
+<p>This page sends nothing anywhere. The code in the address works only once, expires within minutes, and can't be used without the firm's private app keys.</p>
+<p><a href="./">Unify CPAs QuickBooks Integration</a> &middot; <a href="privacy.html">Privacy Policy</a></p>
+<script>
+  var box = document.getElementById("url");
+  box.value = window.location.href;
+  if (new URLSearchParams(window.location.search).get("error")) {
+    document.getElementById("title").textContent = "QuickBooks connection was not completed";
+    document.getElementById("msg").textContent = "Sign-in was cancelled or refused. Close this tab and run qbo-connect again.";
+  }
+  document.getElementById("copy").onclick = function () {
+    box.select();
+    var ok = function(){ document.getElementById("done").textContent = "Copied."; };
+    if (navigator.clipboard) { navigator.clipboard.writeText(box.value).then(ok, function(){ document.execCommand("copy"); ok(); }); }
+    else { document.execCommand("copy"); ok(); }
+  };
+</script>
+</body>
+</html>
