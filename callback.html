@@ -17,14 +17,26 @@
 <p id="msg">Copy the address below and paste it into the program window where it asks for it.</p>
 <textarea id="url" readonly></textarea><br>
 <button id="copy" type="button">Copy</button> <span id="done"></span>
-<p>This page sends nothing anywhere. The code in the address works only once, expires within minutes, and can't be used without the firm's private app keys.</p>
+<p id="note">This page sends nothing anywhere. The code in the address works only once, expires within minutes, and can't be used without the firm's private app keys.</p>
 <p><a href="./">Unify CPAs QuickBooks Integration</a> &middot; <a href="privacy.html">Privacy Policy</a></p>
 <script>
   var box = document.getElementById("url");
   box.value = window.location.href;
-  if (new URLSearchParams(window.location.search).get("error")) {
+  var q = new URLSearchParams(window.location.search);
+  if (q.get("error")) {
     document.getElementById("title").textContent = "QuickBooks connection was not completed";
-    document.getElementById("msg").textContent = "Sign-in was cancelled or refused. Close this tab and run qbo-connect again.";
+    document.getElementById("msg").textContent = "Sign-in was cancelled or refused. Close this tab and connect again from the program.";
+  } else {
+    // The program marks its sign-in "L<port>-..." when it is listening on this computer
+    // (127.0.0.1 only). Hand the reply straight back to it; nothing goes anywhere else.
+    var m = /^L(\d{4,5})-/.exec(q.get("state") || "");
+    var port = m ? parseInt(m[1], 10) : 0;
+    if (port >= 1024 && port <= 65535 && q.get("code")) {
+      document.getElementById("title").textContent = "Returning to the program…";
+      document.getElementById("msg").textContent = "If this tab doesn't say “QuickBooks connected” in a few seconds, press Back and copy the address below into the program.";
+      document.getElementById("note").textContent = "This page sends the address only to the program on this computer (127.0.0.1). The code works only once, expires within minutes, and can't be used without the firm's private app keys.";
+      window.location.replace("http://127.0.0.1:" + port + "/callback" + window.location.search);
+    }
   }
   document.getElementById("copy").onclick = function () {
     box.select();
